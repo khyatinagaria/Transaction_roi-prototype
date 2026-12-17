@@ -16,7 +16,7 @@ header[data-testid="stHeader"], footer {display: none}
 [data-testid="stMainBlockContainer"], .block-container {padding: 0 !important; max-width: 100% !important}
 [data-testid="stVerticalBlock"] {gap: 0 !important}
 [data-testid="stElementContainer"], [data-testid="stCustomComponentV1"] {opacity: 1 !important; transition: none !important}
-iframe[data-testid="stCustomComponentV1"] {height: 100vh !important; height: 100dvh !important; display: block}
+iframe[data-testid="stCustomComponentV1"] {position: fixed; inset: 0; width: 100vw !important; height: 100vh !important; height: 100dvh !important; display: block}
 </style>""", unsafe_allow_html=True)
 
 ui = components.declare_component("transaction_roi", path=str(Path(__file__).parent / "web"))

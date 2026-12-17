@@ -76,3 +76,4 @@ details{margin-top:24px}summary{cursor:pointer}textarea{width:100%;height:340px;
 #drivers td,#drivers th{border-top:1.5px solid var(--tint)}
 #c-text{height:230px;font:16px/1.55 Archivo}
 .turn{border-top:1.5px solid var(--tint);padding:14px 0;margin-top:4px;display:grid;gap:2px}.turn p{font-weight:600}.turn .re{font-weight:400;color:var(--soft)}.turn:first-child{margin-top:22px}
+html.hosted{height:100%;overflow:hidden}html.hosted body{height:100%;overflow-y:auto;overflow-x:hidden}

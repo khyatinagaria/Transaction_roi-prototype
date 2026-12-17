@@ -20,6 +20,7 @@ function flush() {                        // one batch at a time, so no request 
   tell("streamlit:setComponentValue", {dataType: "json", value: {id: bridge.sent.id, requests: bridge.sent.items.map(({path, body}) => ({path, body}))}});
 }
 if (hosted) {
+  document.documentElement.classList.add("hosted");   // Streamlit blocks page scrolling, so the body scrolls instead
   addEventListener("message", e => {
     if (e.source !== parent || e.data.type !== "streamlit:render") return;
     const a = e.data.args.answers;
@@ -86,7 +87,7 @@ async function overview() {
     if (st.by === "journey") return;
     $("#f-" + st.by).value = r.dataset.go;
     if (st.by === "industry") { st.by = "channel"; }
-    refresh(); scrollTo({top: 0, behavior: "smooth"});
+    refresh(); (hosted ? document.body : window).scrollTo({top: 0, behavior: "smooth"});
   });
 
   const top = d.fixes[0]?.upside || 1;
@@ -276,7 +277,7 @@ async function refresh() {
   $("#filters").hidden = ["whatif", "chat"].includes(st.view) || st.view === "add";
   try { await load[st.view](); } catch (e) { alert(e instanceof TypeError ? "Cannot reach the engine. Is the server window still open?" : e.message); }
 }
-$$("nav button").forEach(b => b.onclick = () => { st.view = b.dataset.view; scrollTo(0, 0); refresh(); });
+$$("nav button").forEach(b => b.onclick = () => { st.view = b.dataset.view; (hosted ? document.body : window).scrollTo(0, 0); refresh(); });
 $$("#filters select,#filters input").forEach(e => e.onchange = async () => {
   if (st.view !== "overview") { const d = await api("overview?" + query()); options($("#f-channel"), d.channels, "All"); options($("#f-team"), d.teams, "All"); }
   refresh(); });
