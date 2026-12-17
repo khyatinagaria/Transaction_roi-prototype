@@ -1,0 +1,23 @@
+industry: hospital
+version: "1.0"
+effective_from: 2026-09-01
+transaction_types:
+  appointment_booking: {journey: access}
+  insurance_preauthorisation: {journey: admission}
+  discharge_billing: {journey: discharge}
+outcomes:
+  - {name: errored, when: [{field: his_status, op: eq, value: failed}]}
+  - {name: looped, when: [{field: resubmissions, op: gte, value: 2}]}
+  - {name: no_answer, when: [{field: his_status, op: eq, value: no_reply}]}
+  - {name: wrong, when: [{field: correction_needed, op: eq, value: "yes"}]}
+  - {name: success, when: [{field: his_status, op: eq, value: done}]}
+default_outcome: unclassified
+cost_drivers:
+  his_usage: {category: infrastructure, usage_field: system_minutes, rate: 0.1, unit: min}
+  front_desk_time: {category: labour, usage_field: staff_minutes, rate: 0.4, unit: min}
+shared_costs:
+  his_licence: {category: infrastructure, amount_per_day: 12, allocate_by: system_minutes}
+outcome_values:
+  default: {success: 14, wrong: -18, looped: -12, errored: -8, no_answer: -10, unclassified: 0}
+  by_transaction_type:
+    insurance_preauthorisation: {success: 25, wrong: -40}

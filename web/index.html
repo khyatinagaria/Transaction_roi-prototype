@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transaction ROI</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
+<body>
+<header>
+  <strong>Transaction ROI</strong>
+  <nav aria-label="Views">
+    <button data-view="overview">Overview</button><button data-view="chat">Try a chat</button><button data-view="receipts">Receipts</button>
+    <button data-view="replay">Replay</button><button data-view="whatif">What if</button><button data-view="add">Add industry</button>
+  </nav>
+  <span class="note">Synthetic data, illustrative rates</span>
+</header>
+<div id="filters">
+  <label>Industry <select id="f-industry"></select></label>
+  <label>Channel <select id="f-channel"></select></label>
+  <label>Team <select id="f-team"></select></label>
+  <label>From <input type="date" id="f-from"></label>
+  <label>To <input type="date" id="f-to"></label>
+  <button id="clear" class="text">Clear filters</button>
+</div>
+<main>
+<section id="overview">
+  <div class="hero"><div><h1 id="headline"></h1><p id="lede"></p></div><div class="slot"><div id="bill"></div></div></div>
+  <div id="ov-body">
+  <div class="sheet">
+    <div class="head"><h2>Where money is made and lost</h2>
+      <div class="seg" id="by" role="group" aria-label="Group by"><button data-v="industry">Industry</button><button data-v="journey">Journey</button><button data-v="channel">Channel</button><button data-v="team">Team</button></div></div>
+    <p class="sub">Net return for each outcome. Stronger colour means a bigger share of that row’s cost.</p>
+    <div class="scroll"><table id="map"></table></div>
+  </div>
+  <div class="pair">
+    <div class="sheet"><h2>Fix these first</h2><p class="sub">Most you could gain if every failure in the group performed like an average success. The cost of fixing is not included.</p><ol id="fixes"></ol></div>
+    <div class="sheet"><div class="head"><h2>Net return over time</h2>
+      <div class="seg" id="period" role="group" aria-label="Time period"><button data-v="day">Day</button><button data-v="week">Week</button><button data-v="month">Month</button></div></div><div id="trend"></div></div>
+  </div>
+  <div class="sheet" id="sure"><div class="head"><h2>How sure are we?</h2>
+    <label class="sw">If every value and penalty is off by <input type="range" id="swing" min="5" max="50" step="5" value="20"><output id="swing-o">20%</output></label></div>
+    <p id="sure-line"></p><div class="scroll"><table id="drivers"></table></div></div></div>
+</section>
+<section id="chat" hidden>
+  <div class="split"><div class="sheet">
+    <h2>Paste a chat, get a receipt</h2>
+    <p class="sub">Nobody labels the outcomes. They are worked out from what the customer does next: asking again, complaining or saying thanks.</p>
+    <div class="row" id="c-samples"></div>
+    <textarea id="c-text" aria-label="Chat transcript"></textarea>
+    <div class="row"><button id="c-go" class="primary">Print receipt</button></div>
+    <div id="c-turns"></div></div>
+  <div class="slot"><div id="c-out"></div></div></div>
+</section>
+<section id="receipts" hidden>
+  <div class="split"><div class="sheet">
+    <h2>Pick a transaction</h2>
+    <div class="row"><label>Outcome <select id="r-outcome"></select></label><label>Find by ID <input id="r-search" type="search" placeholder="CHA-00780"></label></div>
+    <p class="sub" id="r-count"></p><div id="r-list"></div></div>
+  <div class="slot"><div id="receipt"></div></div></div>
+</section>
+<section id="replay" hidden>
+  <div class="split"><div class="sheet">
+    <h2>Running net return</h2><p id="rp-net" class="big">$0.00</p><p class="sub" id="rp-sub"></p>
+    <div id="rp-chart"></div>
+    <div class="row"><button id="rp-play" class="primary">Play</button><button id="rp-reset">Start over</button>
+    <label>Speed <select id="rp-speed"><option value="0.4">Slow</option><option value="1" selected>Normal</option><option value="3">Fast</option></select></label></div></div>
+  <div class="slot"><div id="tape" aria-live="off"></div></div></div>
+</section>
+<section id="whatif" hidden>
+  <div class="split"><div class="sheet">
+    <h2>Change the rules, not the code</h2>
+    <div class="row"><label>Config <select id="w-config"></select></label></div>
+    <p class="sub" id="w-note"></p>
+    <div id="w-sliders"></div>
+    <details><summary>Edit the full config file</summary><textarea id="w-text" spellcheck="false" aria-label="Config file"></textarea></details>
+    <div class="row"><button id="w-undo">Undo changes</button></div></div>
+  <div class="slot"><div id="w-out"></div></div></div>
+</section>
+<section id="add" hidden>
+  <div class="split"><div class="sheet">
+    <h2>Teach it a new industry with two files</h2>
+    <p class="sub">The config says what counts as success, what things cost and what mistakes cost. The CSV holds the transactions.</p>
+    <label class="file">Config file (.yaml)<input type="file" id="a-yaml" accept=".yaml,.yml"></label>
+    <label class="file">Transactions (.csv)<input type="file" id="a-csv" accept=".csv"></label>
+    <div class="row"><button id="a-go" class="primary">Add industry</button><button id="a-sample">Use the professional services sample</button><button id="a-reset" class="text">Reset demo</button></div>
+    <p id="a-msg" role="status"></p></div>
+  <div class="slot"><div id="a-out"></div></div></div>
+</section>
+</main>
+<div id="tip" hidden></div>
+<script src="app.js"></script></body></html>

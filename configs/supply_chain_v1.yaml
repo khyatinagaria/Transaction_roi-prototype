@@ -1,0 +1,22 @@
+industry: supply_chain
+version: "1.0"
+effective_from: 2026-09-01
+transaction_types:
+  purchase_order: {journey: procure}
+  shipment: {journey: deliver}
+  goods_receipt: {journey: receive}
+outcomes:
+  - {name: errored, when: [{field: edi_status, op: eq, value: rejected}]}
+  - {name: no_answer, when: [{field: edi_status, op: eq, value: unacknowledged}]}
+  - {name: looped, when: [{field: reschedules, op: gte, value: 3}]}
+  - {name: wrong, when: [{field: delivered_qty, op: ne, other_field: ordered_qty}]}
+  - {name: wrong, when: [{field: delay_hours, op: gt, value: 24}]}
+  - {name: success, when: [{field: delivered_qty, op: eq, other_field: ordered_qty}]}
+default_outcome: unclassified
+cost_drivers:
+  edi_messages: {category: infrastructure, usage_field: edi_messages, rate: 0.12, unit: msgs}
+  planner_time: {category: labour, usage_field: planner_minutes, rate: 0.6, unit: min}
+shared_costs:
+  erp_licence: {category: infrastructure, amount_per_day: 15, allocate_by: edi_messages}
+outcome_values:
+  default: {success: 20, wrong: -35, looped: -18, errored: -12, no_answer: -15, unclassified: 0}

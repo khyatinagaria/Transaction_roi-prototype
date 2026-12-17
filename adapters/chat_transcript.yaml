@@ -1,0 +1,21 @@
+# Reads a pasted chat. Change phrases and thresholds here, not in the code.
+version: "1.0"
+industry: chatbot
+speakers:
+  customer: [customer, user, me, caller, client]
+  bot: [bot, assistant, agent, ai, chatbot]
+intents:
+  refund_request: [refund, return, money back, cancel]
+  order_status: [order, delivery, deliver, parcel, package, track, shipped, arrive]
+  product_question: [size, colour, color, price, stock, product, available]
+default_transaction_type: product_question
+same_question_similarity: 0.6
+feedback_max_words: 4
+characters_per_token: 4
+prompt_tokens: 1200
+signals:
+  errored: [something went wrong, system error, technical error, try again later, service unavailable]
+  no_answer: [i don't understand, i do not understand, i didn't get that, i can't help, i cannot help, i'm not sure]
+  rejected: [that's wrong, that is wrong, incorrect, not what i asked, that's not right, that is not right, didn't answer, didn't work, doesn't work, not working]
+  confirmed: [thanks, thank you, perfect, that works, solved, "got it"]
+ignore_words: [a, an, the, is, are, was, i, my, me, it, to, of, for, and, or, please, can, you, do, does, what, where, when, how, "where's", "what's", hi, hello, still, again, asked, just, tell, so, but, on, in, at, be, will, have, has, this, that]

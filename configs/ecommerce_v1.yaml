@@ -1,0 +1,25 @@
+industry: ecommerce
+version: "1.0"
+effective_from: 2026-09-01
+transaction_types:
+  add_to_cart: {journey: purchase}
+  checkout: {journey: purchase}
+  return_request: {journey: returns}
+loop_detection: {key: [session_id, transaction_type], window_minutes: 10}
+outcomes:
+  - {name: errored, when: [{field: http_status, op: gte, value: 500}]}
+  - {name: looped, when: [{field: repeat_count, op: gte, value: 3}]}
+  - {name: no_answer, when: [{field: http_status, op: eq, value: 408}]}
+  - {name: wrong, when: [{field: cart_qty, op: ne, other_field: requested_qty}]}
+  - {name: success, when: [{field: cart_qty, op: eq, other_field: requested_qty}]}
+default_outcome: unclassified
+cost_drivers:
+  compute: {category: infrastructure, usage_field: compute_seconds, rate: 0.05, unit: s}
+  payment_gateway: {category: infrastructure, usage_field: gateway_calls, rate: 0.15, unit: calls}
+  support_time: {category: labour, usage_field: support_minutes, rate: 0.45, unit: min}
+shared_costs:
+  cloud_hosting: {category: infrastructure, amount_per_day: 5, allocate_by: compute_seconds}
+outcome_values:
+  default: {success: 3, wrong: -5, looped: -4, errored: -3, no_answer: -2, unclassified: 0}
+  by_transaction_type:
+    checkout: {success: {field: order_value, multiplier: 0.12}, errored: -8}

@@ -1,0 +1,26 @@
+industry: chatbot
+version: "1.0"
+effective_from: 2026-09-01
+transaction_types:
+  order_status: {journey: post_purchase}
+  refund_request: {journey: returns}
+  product_question: {journey: discovery}
+loop_detection: {key: [session_id, transaction_type], window_minutes: 30}
+# Rules are checked top to bottom. The first match wins.
+outcomes:
+  - {name: errored, when: [{field: status, op: in, value: [error, timeout]}]}
+  - {name: looped, when: [{field: repeat_count, op: gte, value: 3}]}
+  - {name: no_answer, when: [{field: status, op: eq, value: no_response}]}
+  - {name: wrong, when: [{field: answer_correct, op: eq, value: false}]}
+  - {name: success, when: [{field: answer_correct, op: eq, value: true}]}
+default_outcome: unclassified
+cost_drivers:
+  llm_tokens: {category: infrastructure, usage_field: tokens_k, rate: 0.03, unit: k tokens}
+  api_calls: {category: infrastructure, usage_field: api_calls, rate: 0.02, unit: calls}
+  agent_time: {category: labour, usage_field: agent_minutes, rate: 0.5, unit: min}
+shared_costs:
+  platform_licence: {category: infrastructure, amount_per_day: 4, allocate_by: tokens_k}
+outcome_values:
+  default: {success: 3, wrong: -5, looped: -8, errored: -1, no_answer: -2, unclassified: 0}
+  by_transaction_type:
+    refund_request: {success: 4, wrong: -9}

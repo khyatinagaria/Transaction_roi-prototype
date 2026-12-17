@@ -1,0 +1,25 @@
+industry: voice
+version: "1.0"
+effective_from: 2026-09-01
+transaction_types:
+  billing_call: {journey: billing}
+  technical_support: {journey: support}
+  plan_change: {journey: sales}
+loop_detection: {key: [session_id, transaction_type], window_minutes: 60}
+outcomes:
+  - {name: errored, when: [{field: call_status, op: eq, value: dropped}]}
+  - {name: looped, when: [{field: repeat_count, op: gte, value: 3}]}
+  - {name: no_answer, when: [{field: call_status, op: eq, value: not_understood}]}
+  - {name: wrong, when: [{field: resolution, op: eq, value: incorrect}]}
+  - {name: success, when: [{field: resolution, op: eq, value: resolved}]}
+default_outcome: unclassified
+cost_drivers:
+  telephony: {category: infrastructure, usage_field: call_minutes, rate: 0.03, unit: min}
+  speech_ai: {category: infrastructure, usage_field: call_minutes, rate: 0.06, unit: min}
+  agent_time: {category: labour, usage_field: agent_minutes, rate: 0.5, unit: min}
+shared_costs:
+  contact_centre_platform: {category: infrastructure, amount_per_day: 8, allocate_by: call_minutes}
+outcome_values:
+  default: {success: 8, wrong: -9, looped: -12, errored: -4, no_answer: -5, unclassified: 0}
+  by_transaction_type:
+    plan_change: {success: 18}

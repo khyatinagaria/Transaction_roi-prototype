@@ -1,0 +1,18 @@
+industry: professional_services
+version: "1.0"
+effective_from: 2026-09-01
+transaction_types:
+  client_query: {journey: advisory}
+  document_review: {journey: delivery}
+outcomes:
+  - {name: errored, when: [{field: ticket_state, op: eq, value: failed}]}
+  - {name: looped, when: [{field: revision_rounds, op: gte, value: 4}]}
+  - {name: no_answer, when: [{field: ticket_state, op: eq, value: unanswered}]}
+  - {name: wrong, when: [{field: client_rejected, op: eq, value: "yes"}]}
+  - {name: success, when: [{field: ticket_state, op: eq, value: delivered}]}
+default_outcome: unclassified
+cost_drivers:
+  software: {category: infrastructure, usage_field: tool_minutes, rate: 0.05, unit: min}
+  consultant_time: {category: labour, usage_field: billable_minutes, rate: 1.2, unit: min}
+outcome_values:
+  default: {success: 110, wrong: -90, looped: -60, errored: -30, no_answer: -50, unclassified: 0}

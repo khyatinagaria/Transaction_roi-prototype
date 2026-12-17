@@ -1,0 +1,25 @@
+industry: insurance
+version: "1.0"
+effective_from: 2026-09-01
+transaction_types:
+  claim_intake: {journey: first_notice}
+  claim_assessment: {journey: adjudication}
+  claim_payout: {journey: settlement}
+outcomes:
+  - {name: errored, when: [{field: claim_status, op: eq, value: system_error}]}
+  - {name: looped, when: [{field: document_requests, op: gte, value: 3}]}
+  - {name: no_answer, when: [{field: claim_status, op: eq, value: abandoned}]}
+  - {name: wrong, when: [{field: overpaid_amount, op: gt, value: 0}]}
+  - {name: wrong, when: [{field: claim_status, op: eq, value: reopened}]}
+  - {name: success, when: [{field: claim_status, op: eq, value: closed}]}
+default_outcome: unclassified
+cost_drivers:
+  document_ocr: {category: infrastructure, usage_field: pages, rate: 0.04, unit: pages}
+  adjuster_time: {category: labour, usage_field: adjuster_minutes, rate: 0.8, unit: min}
+shared_costs:
+  claims_platform: {category: infrastructure, amount_per_day: 20, allocate_by: pages}
+outcome_values:
+  default: {success: 45, wrong: -60, looped: -25, errored: -15, no_answer: -20, unclassified: 0}
+  by_transaction_type:
+    # The penalty grows with the amount overpaid
+    claim_payout: {success: 60, wrong: {field: overpaid_amount, multiplier: -1, base: -20}}
